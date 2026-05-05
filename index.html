@@ -1,0 +1,1329 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>睡眠改善アプリ 🌙</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* ===== RESET & BASE ===== */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg-deep:     #0b0b18;
+      --bg-base:     #0f0f2a;
+      --bg-card:     #161630;
+      --bg-card2:    #1c1c40;
+      --border:      #2a2a55;
+      --accent1:     #7c6fe0;  /* soft purple */
+      --accent2:     #4f8ef7;  /* soft blue   */
+      --accent3:     #a78bfa;  /* lavender    */
+      --text-main:   #e8e8f8;
+      --text-muted:  #8888bb;
+      --text-dim:    #555580;
+      --star-gold:   #f0c040;
+      --good:        #4ade80;
+      --warn:        #fb923c;
+      --radius-lg:   16px;
+      --radius-md:   10px;
+      --shadow:      0 4px 24px rgba(0,0,0,0.5);
+      --shadow-sm:   0 2px 10px rgba(0,0,0,0.35);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Hiragino Kaku Gothic ProN', 'Meiryo', 'Yu Gothic', sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ===== STAR BACKGROUND ===== */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        radial-gradient(1px 1px at 12% 18%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 34% 7%,  rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 55% 22%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 75% 5%,  rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 90% 15%, rgba(255,255,255,0.7) 0%, transparent 100%),
+        radial-gradient(1px 1px at 6%  40%, rgba(255,255,255,0.3) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 28% 50%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 68% 38%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 82% 55%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1px 1px at 95% 35%, rgba(255,255,255,0.3) 0%, transparent 100%),
+        radial-gradient(2px 2px at 45% 65%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 18% 78%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 62% 80%, rgba(255,255,255,0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 88% 72%, rgba(255,255,255,0.6) 0%, transparent 100%),
+        radial-gradient(1.5px 1.5px at 38% 88%, rgba(255,255,255,0.4) 0%, transparent 100%),
+        radial-gradient(1px 1px at 5%  92%, rgba(255,255,255,0.3) 0%, transparent 100%),
+        radial-gradient(1px 1px at 72% 95%, rgba(255,255,255,0.5) 0%, transparent 100%),
+        radial-gradient(1px 1px at 50% 3%,  rgba(255,255,255,0.6) 0%, transparent 100%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ===== HEADER ===== */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: linear-gradient(180deg, rgba(11,11,24,0.98) 0%, rgba(11,11,24,0.92) 100%);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 20px;
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo {
+      font-size: 1.6rem;
+      line-height: 1;
+    }
+
+    .app-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      background: linear-gradient(90deg, var(--accent3), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .app-subtitle {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 1px;
+    }
+
+    /* ===== TABS ===== */
+    .tabs {
+      max-width: 900px;
+      margin: 20px auto 0;
+      padding: 0 16px;
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tab-btn {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      padding: 8px 14px;
+      border-radius: 30px;
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-family: inherit;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+
+    .tab-btn:hover {
+      border-color: var(--accent1);
+      color: var(--accent3);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      border-color: transparent;
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 2px 12px rgba(124,111,224,0.45);
+    }
+
+    /* ===== MAIN CONTENT ===== */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 20px 16px 60px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    /* ===== CARDS ===== */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: var(--accent3);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .card-title span { font-size: 1.1rem; }
+
+    /* ===== FORM ELEMENTS ===== */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 500px) {
+      .form-grid { grid-template-columns: 1fr; }
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    input[type="time"],
+    input[type="text"],
+    textarea,
+    select {
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      padding: 10px 13px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      outline: none;
+      width: 100%;
+    }
+
+    input[type="time"]:focus,
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: var(--accent1);
+      box-shadow: 0 0 0 3px rgba(124,111,224,0.18);
+    }
+
+    textarea { resize: vertical; min-height: 72px; }
+
+    /* ===== STAR RATING ===== */
+    .star-rating {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    .star-rating input[type="radio"] { display: none; }
+
+    .star-rating label {
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: var(--text-dim);
+      transition: color 0.15s, transform 0.15s;
+      line-height: 1;
+    }
+
+    .star-rating label:hover,
+    .star-rating label:hover ~ label,
+    .star-rating input:checked ~ label {
+      color: var(--text-dim);
+    }
+
+    .star-rating label:hover,
+    .star-rating input:checked + label,
+    .star-rating input:checked ~ label ~ label { color: var(--text-dim); }
+
+    /* Reversed order trick */
+    .star-rating { flex-direction: row-reverse; justify-content: flex-end; }
+    .star-rating label:hover,
+    .star-rating label:hover ~ label { color: var(--star-gold) !important; }
+    .star-rating input:checked ~ label { color: var(--star-gold) !important; }
+    .star-rating input:checked + label { color: var(--star-gold) !important; }
+
+    /* ===== BUTTONS ===== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 11px 22px;
+      border-radius: 30px;
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent1), var(--accent2));
+      color: #fff;
+      box-shadow: 0 3px 14px rgba(124,111,224,0.4);
+    }
+
+    .btn-primary:hover {
+      opacity: 0.9;
+      transform: translateY(-1px);
+      box-shadow: 0 5px 18px rgba(124,111,224,0.55);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--accent1);
+      color: var(--accent3);
+    }
+
+    .btn-outline:hover {
+      background: rgba(124,111,224,0.12);
+    }
+
+    .btn-danger {
+      background: rgba(239,68,68,0.15);
+      border: 1px solid rgba(239,68,68,0.4);
+      color: #f87171;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+    }
+
+    .btn-danger:hover { background: rgba(239,68,68,0.25); }
+
+    /* ===== TABLE ===== */
+    .table-wrap {
+      overflow-x: auto;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.83rem;
+    }
+
+    th, td {
+      padding: 10px 14px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--bg-card2);
+      color: var(--text-muted);
+      font-weight: 600;
+      font-size: 0.75rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    tr:last-child td { border-bottom: none; }
+
+    tbody tr { transition: background 0.15s; }
+    tbody tr:hover { background: rgba(124,111,224,0.07); }
+
+    .star-display { color: var(--star-gold); letter-spacing: 1px; }
+    .duration-badge {
+      display: inline-block;
+      background: rgba(79,142,247,0.15);
+      color: var(--accent2);
+      padding: 2px 9px;
+      border-radius: 20px;
+      font-weight: 600;
+      font-size: 0.8rem;
+    }
+
+    /* ===== CHECKLIST ===== */
+    .checklist { display: flex; flex-direction: column; gap: 10px; }
+
+    .check-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 13px 16px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .check-item:hover { border-color: var(--accent1); background: rgba(124,111,224,0.08); }
+    .check-item.checked { border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.07); }
+
+    .check-box {
+      width: 22px;
+      height: 22px;
+      border: 2px solid var(--border);
+      border-radius: 6px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.2s;
+      font-size: 0.85rem;
+    }
+
+    .check-item.checked .check-box {
+      background: var(--good);
+      border-color: var(--good);
+    }
+
+    .check-label { font-size: 0.88rem; color: var(--text-main); flex: 1; }
+    .check-item.checked .check-label { color: var(--text-muted); text-decoration: line-through; }
+
+    /* ===== PROGRESS BAR ===== */
+    .progress-section { margin-bottom: 20px; }
+
+    .progress-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .progress-label { font-size: 0.85rem; color: var(--text-muted); }
+
+    .progress-pct {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent3);
+    }
+
+    .progress-bar-track {
+      height: 8px;
+      background: var(--bg-deep);
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent1), var(--good));
+      border-radius: 10px;
+      transition: width 0.4s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* ===== STATS ===== */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 400px) { .stats-grid { grid-template-columns: 1fr; } }
+
+    .stat-card {
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.8rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent3), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.2;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 220px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    /* ===== TIPS ===== */
+    .tips-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    @media (max-width: 540px) { .tips-grid { grid-template-columns: 1fr; } }
+
+    .tip-card {
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+
+    .tip-card:hover {
+      border-color: var(--accent1);
+      transform: translateY(-2px);
+    }
+
+    .tip-icon { font-size: 1.6rem; margin-bottom: 10px; display: block; }
+
+    .tip-title {
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--accent3);
+      margin-bottom: 6px;
+    }
+
+    .tip-body {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      line-height: 1.65;
+    }
+
+    /* ===== REMINDER ===== */
+    .reminder-card {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+    }
+
+    .toggle-label-group { display: flex; flex-direction: column; gap: 3px; }
+    .toggle-main { font-size: 0.9rem; font-weight: 600; }
+    .toggle-sub { font-size: 0.75rem; color: var(--text-muted); }
+
+    .toggle-switch {
+      position: relative;
+      width: 46px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input { display: none; }
+
+    .toggle-track {
+      position: absolute;
+      inset: 0;
+      background: var(--bg-deep);
+      border: 1px solid var(--border);
+      border-radius: 26px;
+      cursor: pointer;
+      transition: background 0.25s;
+    }
+
+    .toggle-track::after {
+      content: '';
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 18px;
+      height: 18px;
+      background: var(--text-dim);
+      border-radius: 50%;
+      transition: all 0.25s;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background: var(--accent1);
+      border-color: var(--accent1);
+    }
+
+    .toggle-switch input:checked + .toggle-track::after {
+      left: calc(100% - 21px);
+      background: #fff;
+    }
+
+    .reminder-status {
+      text-align: center;
+      padding: 16px;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+    }
+
+    .reminder-time-display {
+      font-size: 2.2rem;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent3), var(--accent2));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .reminder-status-label { font-size: 0.78rem; color: var(--text-muted); margin-top: 4px; }
+
+    .notif-notice {
+      font-size: 0.8rem;
+      color: var(--warn);
+      background: rgba(251,146,60,0.1);
+      border: 1px solid rgba(251,146,60,0.3);
+      border-radius: var(--radius-md);
+      padding: 10px 14px;
+      display: none;
+    }
+
+    /* ===== TOAST ===== */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--bg-card2);
+      border: 1px solid var(--accent1);
+      color: var(--text-main);
+      padding: 12px 22px;
+      border-radius: 30px;
+      font-size: 0.85rem;
+      box-shadow: var(--shadow);
+      z-index: 999;
+      transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), opacity 0.35s;
+      opacity: 0;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* ===== EMPTY STATE ===== */
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      color: var(--text-dim);
+      font-size: 0.88rem;
+    }
+
+    .empty-state .empty-icon { font-size: 2.5rem; margin-bottom: 10px; display: block; }
+
+    /* ===== SCROLLBAR ===== */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-deep); }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent1); }
+
+    /* ===== UTILITY ===== */
+    .mt-12 { margin-top: 12px; }
+    .mt-16 { margin-top: 16px; }
+    .flex-end { display: flex; justify-content: flex-end; }
+    .section-desc { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="logo">🌙</div>
+    <div>
+      <div class="app-title">睡眠改善アプリ</div>
+      <div class="app-subtitle">Sleep Quality Improvement</div>
+    </div>
+  </div>
+</header>
+
+<!-- TABS -->
+<nav class="tabs" role="tablist">
+  <button class="tab-btn active" role="tab" data-tab="log">🛌 睡眠ログ</button>
+  <button class="tab-btn" role="tab" data-tab="checklist">✅ 衛生チェック</button>
+  <button class="tab-btn" role="tab" data-tab="stats">📊 統計</button>
+  <button class="tab-btn" role="tab" data-tab="tips">💡 アドバイス</button>
+  <button class="tab-btn" role="tab" data-tab="reminder">⏰ リマインダー</button>
+</nav>
+
+<main>
+
+  <!-- ===== TAB: SLEEP LOG ===== -->
+  <div class="tab-panel active" id="tab-log">
+
+    <div class="card">
+      <div class="card-title"><span>🛌</span> 今日の睡眠を記録</div>
+
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="bedtime">就寝時刻</label>
+          <input type="time" id="bedtime" value="23:00" />
+        </div>
+        <div class="form-group">
+          <label for="waketime">起床時刻</label>
+          <input type="time" id="waketime" value="07:00" />
+        </div>
+        <div class="form-group full">
+          <label>睡眠の質（1〜5）</label>
+          <div class="star-rating" id="quality-stars">
+            <input type="radio" name="quality" id="q5" value="5" />
+            <label for="q5" title="5">★</label>
+            <input type="radio" name="quality" id="q4" value="4" />
+            <label for="q4" title="4">★</label>
+            <input type="radio" name="quality" id="q3" value="3" checked />
+            <label for="q3" title="3">★</label>
+            <input type="radio" name="quality" id="q2" value="2" />
+            <label for="q2" title="2">★</label>
+            <input type="radio" name="quality" id="q1" value="1" />
+            <label for="q1" title="1">★</label>
+          </div>
+        </div>
+        <div class="form-group full">
+          <label for="notes">メモ（任意）</label>
+          <textarea id="notes" placeholder="気になったこと、夢など..."></textarea>
+        </div>
+      </div>
+
+      <div class="flex-end mt-16">
+        <button class="btn btn-primary" onclick="saveLog()">💾 保存する</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📋</span> 直近7件の記録</div>
+      <div id="log-table-wrap"></div>
+    </div>
+
+  </div>
+
+  <!-- ===== TAB: CHECKLIST ===== -->
+  <div class="tab-panel" id="tab-checklist">
+
+    <div class="card">
+      <div class="card-title"><span>✅</span> 睡眠衛生チェックリスト</div>
+      <p class="section-desc">今日できたことをチェックしましょう。毎日深夜0時にリセットされます。</p>
+
+      <div class="progress-section">
+        <div class="progress-header">
+          <span class="progress-label">本日の達成度</span>
+          <span class="progress-pct" id="check-pct">0%</span>
+        </div>
+        <div class="progress-bar-track">
+          <div class="progress-bar-fill" id="check-bar" style="width:0%"></div>
+        </div>
+      </div>
+
+      <div class="checklist" id="checklist"></div>
+    </div>
+
+  </div>
+
+  <!-- ===== TAB: STATS ===== -->
+  <div class="tab-panel" id="tab-stats">
+
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-value" id="avg-duration">—</div>
+        <div class="stat-label">平均睡眠時間（直近7日）</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-value" id="avg-quality">—</div>
+        <div class="stat-label">平均睡眠の質（直近7日）</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title"><span>📈</span> 睡眠時間グラフ（直近7日）</div>
+      <div class="chart-container">
+        <canvas id="sleep-chart"></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ===== TAB: TIPS ===== -->
+  <div class="tab-panel" id="tab-tips">
+    <div class="card">
+      <div class="card-title"><span>💡</span> 睡眠改善アドバイス</div>
+      <p class="section-desc">科学的根拠に基づいた睡眠改善のヒントです。</p>
+      <div class="tips-grid">
+
+        <div class="tip-card">
+          <span class="tip-icon">☀️</span>
+          <div class="tip-title">起床後すぐに光を浴びる</div>
+          <div class="tip-body">朝起きたらすぐにカーテンを開けて自然光を浴びましょう。体内時計がリセットされ、夜の入眠がスムーズになります。理想は起床後30分以内、10〜20分程度の屋外光を。</div>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">🌡️</span>
+          <div class="tip-title">寝室の温度を最適に保つ</div>
+          <div class="tip-body">睡眠に最適な室温は16〜19°C程度です。体温が下がることで眠気が生まれるため、就寝90分前の入浴も効果的。深部体温を一時的に上げると、その後急速に下がり眠気を誘います。</div>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">📵</span>
+          <div class="tip-title">就寝1時間前にスクリーンをやめる</div>
+          <div class="tip-body">スマートフォンやパソコンのブルーライトはメラトニンの分泌を抑制します。就寝1時間前には画面を手放し、読書や軽いストレッチに切り替えましょう。</div>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">☕</span>
+          <div class="tip-title">カフェインは午後2時までに</div>
+          <div class="tip-body">カフェインの半減期は約5〜6時間。午後3時以降のコーヒーや緑茶は深夜まで覚醒作用が残ります。午後はハーブティーや白湯への切り替えをお勧めします。</div>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">🕐</span>
+          <div class="tip-title">就寝・起床時間を一定に保つ</div>
+          <div class="tip-body">週末でも同じ時間に起きることが重要です。睡眠スケジュールのばらつき（ソーシャルジェットラグ）は睡眠の質を著しく低下させます。±30分以内のぶれを目標に。</div>
+        </div>
+
+        <div class="tip-card">
+          <span class="tip-icon">🧘</span>
+          <div class="tip-title">リラクゼーションルーティンを作る</div>
+          <div class="tip-body">就寝前の一定のルーティン（例：軽いストレッチ→日記→読書）が脳に「眠る時間だ」と伝えます。腹式呼吸（4秒吸って7秒止めて8秒吐く）も効果的です。</div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== TAB: REMINDER ===== -->
+  <div class="tab-panel" id="tab-reminder">
+
+    <div class="card">
+      <div class="card-title"><span>⏰</span> 就寝リマインダー</div>
+      <p class="section-desc">設定した時刻にブラウザ通知でお知らせします。</p>
+
+      <div class="reminder-card">
+
+        <div class="form-group">
+          <label for="reminder-time">目標就寝時刻</label>
+          <input type="time" id="reminder-time" value="23:00" onchange="saveReminderTime()" />
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-label-group">
+            <span class="toggle-main">リマインダーを有効にする</span>
+            <span class="toggle-sub">設定時刻5分前に通知します</span>
+          </div>
+          <label class="toggle-switch">
+            <input type="checkbox" id="reminder-toggle" onchange="toggleReminder()" />
+            <span class="toggle-track"></span>
+          </label>
+        </div>
+
+        <div class="notif-notice" id="notif-notice">
+          ⚠️ 通知を許可するには、ブラウザの権限設定を確認してください。
+        </div>
+
+        <div class="reminder-status">
+          <div class="reminder-time-display" id="reminder-display">23:00</div>
+          <div class="reminder-status-label" id="reminder-status-label">リマインダーは無効です</div>
+        </div>
+
+        <button class="btn btn-outline" onclick="testNotification()">🔔 テスト通知を送る</button>
+
+      </div>
+    </div>
+
+  </div>
+
+</main>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script>
+/* ===================================================================
+   STATE & CONSTANTS
+=================================================================== */
+const CHECKLIST_ITEMS = [
+  { id: 'c1', text: 'カフェインを午後2時以降に摂らなかった', icon: '☕' },
+  { id: 'c2', text: '就寝1時間前にスマホをやめた', icon: '📵' },
+  { id: 'c3', text: '寝室を暗く静かに保った', icon: '🌑' },
+  { id: 'c4', text: '就寝・起床時間が一定だった', icon: '🕐' },
+  { id: 'c5', text: '適度な運動をした', icon: '🏃' },
+  { id: 'c6', text: '就寝前にリラックスできた', icon: '🧘' },
+  { id: 'c7', text: 'アルコールを控えた', icon: '🚫' },
+  { id: 'c8', text: '就寝前の食事（3時間以内）を避けた', icon: '🍽️' },
+];
+
+let sleepLogs = [];
+let checklistState = {};
+let sleepChart = null;
+let reminderInterval = null;
+
+/* ===================================================================
+   INIT
+=================================================================== */
+document.addEventListener('DOMContentLoaded', () => {
+  loadFromStorage();
+  renderLogTable();
+  renderChecklist();
+  renderStats();
+  initReminder();
+  setupTabNavigation();
+});
+
+/* ===================================================================
+   STORAGE HELPERS
+=================================================================== */
+function loadFromStorage() {
+  try {
+    sleepLogs = JSON.parse(localStorage.getItem('sleep_logs')) || [];
+    const raw = JSON.parse(localStorage.getItem('checklist_state')) || {};
+    // check if state is from today
+    const today = todayStr();
+    checklistState = (raw.date === today) ? raw : { date: today };
+  } catch (e) {
+    sleepLogs = [];
+    checklistState = { date: todayStr() };
+  }
+}
+
+function saveLogsToStorage() {
+  localStorage.setItem('sleep_logs', JSON.stringify(sleepLogs));
+}
+
+function saveChecklistToStorage() {
+  localStorage.setItem('checklist_state', JSON.stringify(checklistState));
+}
+
+/* ===================================================================
+   UTILITIES
+=================================================================== */
+function todayStr() {
+  return new Date().toISOString().slice(0, 10);
+}
+
+function parseMinutes(timeStr) {
+  const [h, m] = timeStr.split(':').map(Number);
+  return h * 60 + m;
+}
+
+function calcDuration(bedtime, waketime) {
+  let bed = parseMinutes(bedtime);
+  let wake = parseMinutes(waketime);
+  if (wake <= bed) wake += 24 * 60; // past midnight
+  return wake - bed;
+}
+
+function formatDuration(minutes) {
+  if (minutes === null || minutes === undefined || isNaN(minutes)) return '—';
+  const h = Math.floor(minutes / 60);
+  const m = minutes % 60;
+  return `${h}時間${m > 0 ? m + '分' : ''}`;
+}
+
+function formatDate(isoStr) {
+  const d = new Date(isoStr);
+  return `${d.getMonth() + 1}/${d.getDate()}`;
+}
+
+function starsHtml(n) {
+  return '★'.repeat(n) + '☆'.repeat(5 - n);
+}
+
+function getSelectedQuality() {
+  const checked = document.querySelector('input[name="quality"]:checked');
+  return checked ? parseInt(checked.value) : 3;
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+/* ===================================================================
+   TAB NAVIGATION
+=================================================================== */
+function setupTabNavigation() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const target = btn.dataset.tab;
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(`tab-${target}`).classList.add('active');
+      if (target === 'stats') renderStats();
+    });
+  });
+}
+
+/* ===================================================================
+   SLEEP LOG
+=================================================================== */
+function saveLog() {
+  const bedtime  = document.getElementById('bedtime').value;
+  const waketime = document.getElementById('waketime').value;
+  const quality  = getSelectedQuality();
+  const notes    = document.getElementById('notes').value.trim();
+
+  if (!bedtime || !waketime) {
+    showToast('⚠️ 就寝・起床時刻を入力してください');
+    return;
+  }
+
+  const duration = calcDuration(bedtime, waketime);
+  if (duration < 30) {
+    showToast('⚠️ 睡眠時間が短すぎます。時刻を確認してください');
+    return;
+  }
+
+  const entry = {
+    id: Date.now(),
+    date: todayStr(),
+    bedtime,
+    waketime,
+    duration,
+    quality,
+    notes,
+  };
+
+  sleepLogs.unshift(entry);
+  if (sleepLogs.length > 60) sleepLogs = sleepLogs.slice(0, 60);
+  saveLogsToStorage();
+  renderLogTable();
+
+  // reset form
+  document.getElementById('notes').value = '';
+  document.querySelector('input[name="quality"][value="3"]').checked = true;
+
+  showToast('✅ 睡眠ログを保存しました！');
+}
+
+function deleteLog(id) {
+  sleepLogs = sleepLogs.filter(l => l.id !== id);
+  saveLogsToStorage();
+  renderLogTable();
+  showToast('🗑️ 記録を削除しました');
+}
+
+function renderLogTable() {
+  const wrap = document.getElementById('log-table-wrap');
+  const recent = sleepLogs.slice(0, 7);
+
+  if (recent.length === 0) {
+    wrap.innerHTML = `<div class="empty-state"><span class="empty-icon">🌙</span>まだ記録がありません。<br>最初の睡眠ログを追加してみましょう！</div>`;
+    return;
+  }
+
+  const rows = recent.map(l => `
+    <tr>
+      <td>${formatDate(l.date)}</td>
+      <td>${l.bedtime}</td>
+      <td>${l.waketime}</td>
+      <td><span class="duration-badge">${formatDuration(l.duration)}</span></td>
+      <td><span class="star-display">${starsHtml(l.quality)}</span></td>
+      <td style="color:var(--text-muted);max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${l.notes || '—'}</td>
+      <td><button class="btn btn-danger" onclick="deleteLog(${l.id})">削除</button></td>
+    </tr>
+  `).join('');
+
+  wrap.innerHTML = `
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>日付</th><th>就寝</th><th>起床</th><th>睡眠時間</th><th>質</th><th>メモ</th><th></th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+/* ===================================================================
+   CHECKLIST
+=================================================================== */
+function renderChecklist() {
+  const container = document.getElementById('checklist');
+  container.innerHTML = CHECKLIST_ITEMS.map(item => {
+    const checked = !!checklistState[item.id];
+    return `
+      <div class="check-item${checked ? ' checked' : ''}" id="ci-${item.id}" onclick="toggleCheck('${item.id}')">
+        <div class="check-box">${checked ? '✓' : ''}</div>
+        <span class="check-label">${item.icon} ${item.text}</span>
+      </div>
+    `;
+  }).join('');
+  updateChecklistProgress();
+}
+
+function toggleCheck(id) {
+  checklistState[id] = !checklistState[id];
+  saveChecklistToStorage();
+
+  const el = document.getElementById(`ci-${id}`);
+  const box = el.querySelector('.check-box');
+  if (checklistState[id]) {
+    el.classList.add('checked');
+    box.textContent = '✓';
+  } else {
+    el.classList.remove('checked');
+    box.textContent = '';
+  }
+  updateChecklistProgress();
+}
+
+function updateChecklistProgress() {
+  const total = CHECKLIST_ITEMS.length;
+  const done = CHECKLIST_ITEMS.filter(i => !!checklistState[i.id]).length;
+  const pct = Math.round((done / total) * 100);
+
+  document.getElementById('check-pct').textContent = `${pct}%`;
+  document.getElementById('check-bar').style.width = `${pct}%`;
+}
+
+/* ===================================================================
+   STATS & CHART
+=================================================================== */
+function renderStats() {
+  const recent = sleepLogs.slice(0, 7);
+
+  if (recent.length === 0) {
+    document.getElementById('avg-duration').textContent = '—';
+    document.getElementById('avg-quality').textContent = '—';
+    renderChart([], []);
+    return;
+  }
+
+  const avgDur = Math.round(recent.reduce((s, l) => s + l.duration, 0) / recent.length);
+  const avgQual = (recent.reduce((s, l) => s + l.quality, 0) / recent.length).toFixed(1);
+
+  document.getElementById('avg-duration').textContent = formatDuration(avgDur);
+  document.getElementById('avg-quality').textContent = `${avgQual} / 5`;
+
+  // last 7 in ascending order for chart
+  const sorted = [...recent].reverse();
+  const labels = sorted.map(l => formatDate(l.date));
+  const data   = sorted.map(l => +(l.duration / 60).toFixed(2));
+
+  renderChart(labels, data);
+}
+
+function renderChart(labels, data) {
+  const canvas = document.getElementById('sleep-chart');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+
+  if (sleepChart) {
+    sleepChart.destroy();
+    sleepChart = null;
+  }
+
+  if (data.length === 0) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = 'rgba(136,136,187,0.4)';
+    ctx.font = '14px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('データがまだありません', canvas.width / 2, canvas.height / 2);
+    return;
+  }
+
+  sleepChart = new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [{
+        label: '睡眠時間（時間）',
+        data,
+        borderColor: '#7c6fe0',
+        backgroundColor: 'rgba(124,111,224,0.15)',
+        pointBackgroundColor: '#a78bfa',
+        pointBorderColor: '#7c6fe0',
+        pointRadius: 5,
+        pointHoverRadius: 7,
+        borderWidth: 2.5,
+        fill: true,
+        tension: 0.35,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          labels: { color: '#8888bb', font: { size: 11 }, boxWidth: 14 }
+        },
+        tooltip: {
+          backgroundColor: '#1c1c40',
+          borderColor: '#2a2a55',
+          borderWidth: 1,
+          titleColor: '#a78bfa',
+          bodyColor: '#e8e8f8',
+          callbacks: {
+            label: ctx => ` ${ctx.parsed.y}時間`
+          }
+        }
+      },
+      scales: {
+        x: {
+          ticks: { color: '#8888bb', font: { size: 11 } },
+          grid:  { color: 'rgba(42,42,85,0.7)' }
+        },
+        y: {
+          ticks: {
+            color: '#8888bb',
+            font: { size: 11 },
+            callback: v => `${v}h`
+          },
+          grid:  { color: 'rgba(42,42,85,0.7)' },
+          beginAtZero: false,
+          min: 0,
+        }
+      }
+    }
+  });
+}
+
+/* ===================================================================
+   REMINDER
+=================================================================== */
+function initReminder() {
+  const savedTime    = localStorage.getItem('reminder_time') || '23:00';
+  const savedEnabled = localStorage.getItem('reminder_enabled') === 'true';
+
+  document.getElementById('reminder-time').value = savedTime;
+  document.getElementById('reminder-toggle').checked = savedEnabled;
+  updateReminderDisplay();
+
+  if (savedEnabled) startReminderLoop();
+}
+
+function saveReminderTime() {
+  const t = document.getElementById('reminder-time').value;
+  localStorage.setItem('reminder_time', t);
+  updateReminderDisplay();
+}
+
+function toggleReminder() {
+  const enabled = document.getElementById('reminder-toggle').checked;
+  localStorage.setItem('reminder_enabled', enabled);
+
+  if (enabled) {
+    requestNotificationPermission().then(granted => {
+      if (!granted) {
+        document.getElementById('reminder-toggle').checked = false;
+        localStorage.setItem('reminder_enabled', 'false');
+        document.getElementById('notif-notice').style.display = 'block';
+        updateReminderDisplay();
+      } else {
+        document.getElementById('notif-notice').style.display = 'none';
+        startReminderLoop();
+        updateReminderDisplay();
+        showToast('🔔 リマインダーを有効にしました');
+      }
+    });
+  } else {
+    stopReminderLoop();
+    updateReminderDisplay();
+    showToast('🔕 リマインダーを無効にしました');
+  }
+}
+
+function updateReminderDisplay() {
+  const t       = localStorage.getItem('reminder_time') || '23:00';
+  const enabled = localStorage.getItem('reminder_enabled') === 'true';
+  document.getElementById('reminder-display').textContent = t;
+  document.getElementById('reminder-status-label').textContent =
+    enabled ? `🟢 リマインダー有効 — ${t} の5分前に通知` : 'リマインダーは無効です';
+}
+
+async function requestNotificationPermission() {
+  if (!('Notification' in window)) return false;
+  if (Notification.permission === 'granted') return true;
+  if (Notification.permission === 'denied') return false;
+  const result = await Notification.requestPermission();
+  return result === 'granted';
+}
+
+let reminderFired = { date: null, hour: null, minute: null };
+
+function startReminderLoop() {
+  if (reminderInterval) clearInterval(reminderInterval);
+  reminderInterval = setInterval(checkReminder, 30000); // check every 30s
+  checkReminder();
+}
+
+function stopReminderLoop() {
+  if (reminderInterval) { clearInterval(reminderInterval); reminderInterval = null; }
+}
+
+function checkReminder() {
+  const enabled = localStorage.getItem('reminder_enabled') === 'true';
+  if (!enabled) return;
+
+  const targetTime = localStorage.getItem('reminder_time') || '23:00';
+  const [tH, tM] = targetTime.split(':').map(Number);
+
+  // Fire 5 minutes before target
+  let notifyH = tH;
+  let notifyM = tM - 5;
+  if (notifyM < 0) { notifyM += 60; notifyH = (notifyH - 1 + 24) % 24; }
+
+  const now = new Date();
+  const curH = now.getHours();
+  const curM = now.getMinutes();
+  const today = now.toISOString().slice(0, 10);
+
+  if (curH === notifyH && curM === notifyM) {
+    const key = `${today}-${notifyH}-${notifyM}`;
+    if (reminderFired.key !== key) {
+      reminderFired.key = key;
+      fireNotification(targetTime);
+    }
+  }
+}
+
+function fireNotification(targetTime) {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  new Notification('🌙 就寝リマインダー', {
+    body: `あと5分で就寝時刻（${targetTime}）です。スマホを置いてリラックスしましょう。`,
+    icon: 'data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><text y=".9em" font-size="90">🌙</text></svg>',
+    tag: 'sleep-reminder',
+  });
+}
+
+function testNotification() {
+  requestNotificationPermission().then(granted => {
+    if (!granted) {
+      document.getElementById('notif-notice').style.display = 'block';
+      showToast('⚠️ 通知の許可が必要です');
+      return;
+    }
+    document.getElementById('notif-notice').style.display = 'none';
+    new Notification('🌙 テスト通知', {
+      body: '睡眠改善アプリからのテスト通知です。おやすみなさい！',
+      tag: 'sleep-test',
+    });
+    showToast('🔔 テスト通知を送りました');
+  });
+}
+</script>
+</body>
+</html>
